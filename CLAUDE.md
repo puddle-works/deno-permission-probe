@@ -77,3 +77,78 @@ It holds one puddle: one extension with one bounded purpose.
 
 [adr]: https://github.com/puddle-works/puddleworks-apps/blob/main/docs/adr/ADR-004-one-repo-per-puddle.md
 [ui]: https://github.com/puddle-works/puddleworks-capture/blob/main/docs/adr/ADR-006-preact-on-the-server.md
+
+<!-- BEGIN puddleworks-factory app section -->
+# deno-permission-probe
+
+Deno and swamp permission and offline audit. Built by puddleworks-factory from the app spec `deno-permission-probe`;
+the specification below was agreed before it was handed over.
+
+Spec: [where it was agreed](http://127.0.0.1:3002/requests/b9d29160-1b11-4d13-b12a-0474d9ec0aac), version 2, hash `4216ef93c370fa376755908f40538911fc50e1d53c0048b8a2badfbe1b8e16b5`.
+
+## Bounded purpose
+
+For one swamp workflow or behavior method, report the last recorded probe of it; and, only when run is true, run it once with no network and record whether it succeeded, the network, file and environment access its own code attempted, and whether the given input files changed.
+
+## Inputs (the run form)
+
+- `target` (string, required) — The swamp workflow to probe, or the behavior whose method is probed.
+- `method` (string, empty) — The behavior's method. Empty means target is a workflow.
+- `run` (boolean, `false`) — Run the target once with no network and record the result. Only when true; otherwise the last recorded probe is reported.
+- `repoDir` (string, empty) — Absolute path of the swamp repo that holds the target. Empty means the current repo.
+- `targetInputs` (string, empty) — The target's own inputs, as a JSON object. Only their names are recorded.
+- `inputFiles` (string, empty) — Files to hash before and after the run, separated by commas, relative to the target's repo.
+
+## Settings (set once per model instance)
+
+None.
+
+## Output
+
+Report (run false, and the read-only latest method the recipe calls): the latest record for the target, as text: when it ran, its repo folder and method, whether it succeeded without network, the network, file and environment access its own code attempted, grouped by kind, at most 20 lines a kind then "... and N more" (all kept in the data), the line "Programs it started, and what they accessed, aren't captured.", and whether the input files changed, naming each that did, or that none were given. A target name probed in several repos or with several methods gives the latest of them. No record gives no answer, so the recipe says "No probe has been recorded for that yet." Probe (run true): the target runs once, with swamp's own source at the installed version, under the Deno swamp keeps, with the network blocked (sandbox-exec on macOS, unshare -rn on Linux), telemetry, update checks and inbox notices off, and a 10 minute limit. The source and its dependencies are fetched first, with network, into the probe's own cache folder when they aren't there. Only the version in use is kept there; older versions the probe fetched are deleted. Access is taken from Deno's permission log with stack traces: only entries made by extension code count, and swamp's own are left out. Deno logs a read and a write for every file it opens, so a file is marked read or write only when the trace shows which. Env variables are recorded by name only, URLs without query string, fragment or sign-in details, and target inputs by name only. The target's printed output isn't recorded, only its exit code. The log is deleted once read. A machine with neither sandbox-exec nor unshare, a source that can't be fetched, or a target that doesn't exist fails the run with a message and records nothing. It calls no model.
+
+## Out of scope
+
+- Moving or clearing ~/.cache/deno or swamp bundle caches for cold-cache runs
+- Pulling extensions or searching the registry
+- Fixing the permissions an extension asks for
+- Capturing the programs a target starts, or what those programs access
+- Running on machines with neither sandbox-exec nor unshare
+
+Anything on this list, or anything beyond the purpose above, needs a new
+spec. Do not add it here, and do not add permissions or secrets the
+settings above do not name.
+
+## Finishing the draft
+
+1. Replace the `run` stub in `extensions/models/deno_permission_probe.ts` with the
+   real behaviour. Keep the argument names: the workflow and the run form
+   depend on them.
+2. Give `ResultSchema.items` the shape of the output above, and add tests for
+   the behaviour to `extensions/models/deno_permission_probe_test.ts`. Leave the
+   generated tests as they are: they stub `run`, so they keep passing. Tests
+   of the behaviour call `run` directly with working settings.
+3. If the tests need permissions (`--allow-read`, `--allow-net`, …), add the
+   same flags to the "Test it" command in `README.md` and to the test commands
+   in `.github/workflows/ci.yml`, and, if the repo has a `Makefile`, to its
+   `test` target.
+4. `deno check` and `deno test` must pass before review.
+
+A web UI is Preact rendered on the server, written with `h()` in `.ts`,
+because the swamp registry rejects `.tsx`. The Factory's viewer works this
+way.
+
+## Recipe
+
+These phrases were agreed for this app:
+
+- "permissions needed by baseline-check": The latest probe of baseline-check: when it ran, whether it worked offline, the network, file and environment access it attempted, a note that started programs aren't captured, and whether its inputs changed.
+- "permissions needed by sshole-local": The same recorded probe result for sshole-local.
+
+No recipe was drafted, so they don't reach it yet. The recipe's piece "target" is a word, and the example phrases can't show which word it is, so the pattern has to be written by hand.
+
+If the app can answer them with one method after all, write
+`workflows/workflow-deno-permission-probe-recipe.yaml` by hand, list it in `manifest.yaml` and
+label the manifest `puddlerouter-recipe`. Readiness then checks it.
+
+<!-- END puddleworks-factory app section -->

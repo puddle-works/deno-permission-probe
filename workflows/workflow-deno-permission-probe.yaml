@@ -1,0 +1,60 @@
+id: 959a5d8d-0a39-4edb-88f0-8893e293f596
+name: "@puddleworks/deno-permission-probe"
+description: "For one swamp workflow or behavior method, report the last recorded probe of it; and, only when run is true, run it once with no network and record whether it succeeded, the network, file and environment access its own code attempted, and whether the given input files changed."
+version: 1
+tags:
+  puddle: "true"
+  maxReruns: "5"
+  maxWallClock: "30m"
+
+inputs:
+  type: object
+  properties:
+    target:
+      type: string
+      description: "The swamp workflow to probe, or the behavior whose method is probed."
+    method:
+      type: string
+      description: "The behavior's method. Empty means target is a workflow."
+      default: ""
+    run:
+      type: boolean
+      description: "Run the target once with no network and record the result. Only when true; otherwise the last recorded probe is reported."
+      default: false
+    repoDir:
+      type: string
+      description: "Absolute path of the swamp repo that holds the target. Empty means the current repo."
+      default: ""
+    targetInputs:
+      type: string
+      description: "The target's own inputs, as a JSON object. Only their names are recorded."
+      default: ""
+    inputFiles:
+      type: string
+      description: "Files to hash before and after the run, separated by commas, relative to the target's repo."
+      default: ""
+  required:
+    - target
+
+jobs:
+  - name: main
+    description: "Run deno-permission-probe once with the user's inputs."
+    dependsOn: []
+    weight: 0
+    steps:
+      - name: run
+        description: "Report (run false, and the read-only latest method the recipe calls): the latest record for the target, as text: when it ran, its repo folder and method, whether it succeeded without network, the network, file and environment access its own code attempted, grouped by kind, at most 20 lines a kind then \"... and N more\" (all kept in the data), the line \"Programs it started, and what they accessed, aren't captured.\", and whether the input files changed, naming each that did, or that none were given. A target name probed in several repos or with several methods gives the latest of them. No record gives no answer, so the recipe says \"No probe has been recorded for that yet.\" Probe (run true): the target runs once, with swamp's own source at the installed version, under the Deno swamp keeps, with the network blocked (sandbox-exec on macOS, unshare -rn on Linux), telemetry, update checks and inbox notices off, and a 10 minute limit. The source and its dependencies are fetched first, with network, into the probe's own cache folder when they aren't there. Only the version in use is kept there; older versions the probe fetched are deleted. Access is taken from Deno's permission log with stack traces: only entries made by extension code count, and swamp's own are left out. Deno logs a read and a write for every file it opens, so a file is marked read or write only when the trace shows which. Env variables are recorded by name only, URLs without query string, fragment or sign-in details, and target inputs by name only. The target's printed output isn't recorded, only its exit code. The log is deleted once read. A machine with neither sandbox-exec nor unshare, a source that can't be fetched, or a target that doesn't exist fails the run with a message and records nothing. It calls no model."
+        dependsOn: []
+        weight: 0
+        allowFailure: false
+        task:
+          type: model_method
+          modelIdOrName: deno-permission-probe-model
+          methodName: run
+          inputs:
+            target: ${{ inputs.target }}
+            method: ${{ inputs.method }}
+            run: ${{ inputs.run }}
+            repoDir: ${{ inputs.repoDir }}
+            targetInputs: ${{ inputs.targetInputs }}
+            inputFiles: ${{ inputs.inputFiles }}

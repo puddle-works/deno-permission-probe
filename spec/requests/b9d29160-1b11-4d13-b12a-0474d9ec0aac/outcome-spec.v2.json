@@ -1,0 +1,128 @@
+{
+  "format": "puddleworks.dev/outcome-spec/v1",
+  "request": {
+    "id": "b9d29160-1b11-4d13-b12a-0474d9ec0aac",
+    "title": "Deno and swamp permission and offline audit",
+    "initialDescription": "Run probes, extensions or workflows under restricted permissions or without network and record what is attempted, allowed and needed.",
+    "currentProcess": "Done by hand in agent sessions today: runs under unshare -rn with telemetry and update checks turned off, sha256 sums of the inputs before and after, and runs under deno with DENO_AUDIT_PERMISSIONS set.",
+    "url": "http://127.0.0.1:3002/requests/b9d29160-1b11-4d13-b12a-0474d9ec0aac"
+  },
+  "specification": {
+    "version": 2,
+    "problemStatement": "To find out what a swamp workflow or extension needs at run time, I run it by hand without network (unshare -rn), with telemetry and update checks turned off, or under deno with DENO_AUDIT_PERMISSIONS set, then check that its inputs did not change and read the audit log. Each probe takes several commands and the results are scattered across temporary files.",
+    "desiredOutcome": "A swamp behavior, @puddleworks/deno-permission-probe, that, only when asked, runs one named swamp workflow or behavior method with no network and records whether it succeeded, what network, file and environment access it attempted, and whether its input files changed; and that reports the last recorded result for a target. Programs the target starts, and what they access, can't be captured, and every record and answer says so. A recipe answers \"permissions needed by baseline-check\" without calling a model.",
+    "scope": {
+      "in": [
+        "One target: a swamp workflow name or a behavior and method, in the swamp repo folder given as an optional input (the current repo when none is given)",
+        "Running it once, only when the run input is true, with no network (sandbox-exec on macOS, unshare -rn on Linux), SWAMP_NO_TELEMETRY, SWAMP_NO_UPDATE_CHECK and SWAMP_NO_INBOX_NOTICE set",
+        "Running it with swamp's own source, at the installed swamp's version, under Deno with DENO_AUDIT_PERMISSIONS set, because the installed swamp program writes no audit log; the source and its dependencies are fetched before the network is blocked, when they aren't already there",
+        "Collecting attempted network, file and environment access from that log, leaving out the access swamp makes for itself",
+        "sha256 of the given input files before and after, to show whether they changed",
+        "A record per run in the swamp data of the repo the probe is run from: target, its repo folder, time, exit result, attempted access grouped by kind, what could not be captured, inputs changed or not",
+        "The answer: the latest record for the target"
+      ],
+      "out": [
+        "Moving or clearing ~/.cache/deno or swamp bundle caches for cold-cache runs",
+        "Pulling extensions or searching the registry",
+        "Fixing the permissions an extension asks for",
+        "Capturing the programs a target starts, or what those programs access",
+        "Running on machines with neither sandbox-exec nor unshare"
+      ]
+    },
+    "constraints": [
+      "The recipe never runs the target; it only reports recorded results",
+      "A probe runs only when the run input is explicitly true",
+      "Environment variable values are never recorded, only their names",
+      "Answered without calling any model",
+      "URLs are recorded without their query string, fragment or sign-in details"
+    ],
+    "assumptions": [
+      "On Linux, the machine supports unprivileged user namespaces for unshare -rn",
+      "The source of the installed swamp version can be fetched, and behaves as the installed program does",
+      "The target's own writes stay inside the repo it runs in"
+    ],
+    "acceptanceCriteria": [
+      {
+        "id": "AC1",
+        "text": "Asked \"permissions needed by baseline-check\", it answers the latest recorded probe of baseline-check: when it ran, whether it succeeded without network, the network, file and environment access it attempted grouped by kind, that started programs aren't captured, and whether its inputs changed"
+      },
+      {
+        "id": "AC2",
+        "text": "Asked \"permissions needed by sshole-local\", it answers the same for sshole-local"
+      },
+      {
+        "id": "AC3",
+        "text": "When no probe has been recorded for the target, the answer is \"No probe has been recorded for that yet.\""
+      },
+      {
+        "id": "AC4",
+        "text": "With run=true, the target and any program it starts run with no network; a network attempt by the target's own code shows in the record rather than reaching the network"
+      },
+      {
+        "id": "AC5",
+        "text": "When an input file's sha256 differs after the run, the record says the inputs changed and names the file"
+      },
+      {
+        "id": "AC6",
+        "text": "No environment variable value appears in the record or the answer"
+      },
+      {
+        "id": "AC7",
+        "text": "Given the folder of another swamp repo, it probes the target there and keeps the record in the repo the probe is run from, where the phrases find it"
+      },
+      {
+        "id": "AC8",
+        "text": "Every record and answer says that programs the target started, and their access, aren't captured; it never says that none were started"
+      },
+      {
+        "id": "AC9",
+        "text": "A URL with a query string or sign-in details is recorded without them"
+      }
+    ],
+    "recipe": {
+      "examples": [
+        {
+          "phrase": "permissions needed by baseline-check",
+          "answer": "The latest probe of baseline-check: when it ran, whether it worked offline, the network, file and environment access it attempted, a note that started programs aren't captured, and whether its inputs changed."
+        },
+        {
+          "phrase": "permissions needed by sshole-local",
+          "answer": "The same recorded probe result for sshole-local."
+        }
+      ],
+      "pieces": [
+        {
+          "name": "target",
+          "shape": "word"
+        }
+      ],
+      "whenEmpty": "No probe has been recorded for that yet.",
+      "candidateExtensions": []
+    },
+    "effects": {
+      "kind": "write",
+      "changes": [
+        "Runs the named swamp workflow or behavior method with no network, only when the run input is true; anything that target writes in its repo is written",
+        "Fetches the swamp source for the installed version and its dependencies, when they aren't already there, before a probe; only when the run input is true"
+      ]
+    },
+    "changeSummary": "Checked before building: the installed swamp writes no Deno audit log and Macs have no unshare, so version 1 couldn't be met; the probe now runs swamp's source under Deno, works on macOS too, can probe a target in another repo folder, and says that started programs aren't captured."
+  },
+  "agreement": {
+    "agreedBy": {
+      "name": "owner",
+      "email": ""
+    },
+    "agreedAt": "2026-12-18T17:56:25.470Z",
+    "specHash": "4216ef93c370fa376755908f40538911fc50e1d53c0048b8a2badfbe1b8e16b5"
+  },
+  "participants": [
+    {
+      "role": "outcome_owner",
+      "name": "owner",
+      "email": ""
+    }
+  ],
+  "openQuestions": [],
+  "exportedAt": "2026-12-18T17:56:26.064Z"
+}

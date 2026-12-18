@@ -1,0 +1,15 @@
+manifestVersion: 1
+name: "@puddleworks/deno-permission-probe"
+version: "2026.12.18.1"
+description: "For one swamp workflow or behavior method, report the last recorded probe of it; and, only when run is true, run it once with no network and record whether it succeeded, the network, file and environment access its own code attempted, and whether the given input files changed."
+repository: "https://github.com/puddle-works/deno-permission-probe"
+license: MIT
+visibility: private
+additionalFiles:
+  - README.md
+  - LICENSE
+  - deno-permission-probe.app-definition.json
+models:
+  - deno_permission_probe.ts
+workflows:
+  - workflow-deno-permission-probe.yaml
