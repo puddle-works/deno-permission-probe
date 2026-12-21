@@ -36,6 +36,7 @@ jobs:
       dry-run: true # false pushes
       tests: deno test --allow-read --allow-write --allow-run --allow-env --allow-net extensions/models/
       deno-version: 2.9.9
+      accepted-warnings: deno-command # the probe starts programs: that is its job
       tooling-ref: 74f69e32e79bf305b694dc22d6c44399af11574c
     secrets:
       SWAMP_API_KEY: ${{ secrets.SWAMP_API_KEY }}

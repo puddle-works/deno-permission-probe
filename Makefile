@@ -1,3 +1,6 @@
+# The probe starts swamp, tar, the sandbox and swamp's own Deno: that is its job.
+ACCEPTED_WARNINGS = deno-command
+
 include puddle.mk
 
 .PHONY: test
