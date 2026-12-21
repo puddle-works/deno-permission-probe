@@ -1,0 +1,82 @@
+{
+  "extension": "@puddleworks/deno-permission-probe",
+  "version": "2026.12.18.1",
+  "reviewedAt": "2026-12-21T11:59:49Z",
+  "dimensions": [
+    {
+      "id": "credentials-secrets",
+      "verdict": "pass",
+      "note": "Re-checked because deno_permission_probe.ts changed. The new error message adds up to 500 characters of swamp's own error text. It is thrown, not recorded, and other refusals already name repoDir. Otherwise unchanged since round 1: there are no settings or secrets; targetInputs is marked sensitive, and only its names are stored and recorded."
+    },
+    {
+      "id": "logging-quality",
+      "verdict": "pass",
+      "note": "Carried from round 1. The diff adds no logging. L3 (run=false and latest log nothing) is left as is by the owner's decision."
+    },
+    {
+      "id": "error-handling",
+      "verdict": "pass",
+      "note": "L4 fixed in part: a workflow that fails validation is no longer called missing, and swamp's JSON error is given when it is on stderr (the not-found case, checked with the installed swamp). Minor (L5, low): swamp's JSON validate puts a failed validation on stdout with stderr empty, so its reason is dropped, and the L4 test's fake doesn't match swamp."
+    },
+    {
+      "id": "testing-completeness",
+      "verdict": "pass",
+      "note": "make test at 817c433: 92 passed, 0 failed, nothing skipped on macOS, and the real-sandbox AC4 test ran. L1 fixed: sandbox_test no longer runs twice. New tests cover the relative repoDir refusal with no swamp call, the L4 message and the pruning of stale .fetch-* folders. The generated tests are unchanged."
+    },
+    {
+      "id": "idempotency-resilience",
+      "verdict": "pass",
+      "note": "The fetch stays atomic. Minor (L6, low): the new .fetch-* branch of prune doesn't handle NotFound. Another probe's rename or clean-up between readDir and stat can throw out of ensureSource after the source is ready. Version folders already have this race."
+    },
+    {
+      "id": "api-contracts",
+      "verdict": "pass",
+      "note": "Carried from round 1 for the GitHub archive and swamp's --version, doctor and behavior get. New: validate's stderr is parsed as JSON {error} with a plain-text fallback, which matches the not-found case. Its stdout validations format isn't read (L5)."
+    },
+    {
+      "id": "resource-management",
+      "verdict": "pass",
+      "note": "L2 fixed: prune deletes .fetch-* folders whose mtime is more than a day old, keeps fresh ones, and skips symlinks. A test covers this. The temp folder and process-group clean-up are unchanged since round 1."
+    },
+    {
+      "id": "published-surface-hygiene",
+      "verdict": "pass",
+      "note": "The README diff is reformatting plus one sentence about stale downloads. It adds no real hosts, accounts or home paths. The test fixtures use temp folders only."
+    },
+    {
+      "id": "schema-strictness",
+      "verdict": "pass",
+      "note": "Carried from round 1. The diff doesn't change any schema."
+    },
+    {
+      "id": "lifetime-gc",
+      "verdict": "pass",
+      "note": "Carried from round 1. result and probe have lifetime infinite and garbageCollection 20."
+    },
+    {
+      "id": "crud-completeness",
+      "verdict": "na",
+      "note": "Carried from round 1. Not a CRUD lifecycle behavior."
+    },
+    {
+      "id": "preflight-checks",
+      "verdict": "pass",
+      "note": "The relative repoDir refusal is now tested to run before any swamp call. The target check still runs before the source fetch and the run."
+    },
+    {
+      "id": "instance-names",
+      "verdict": "pass",
+      "note": "Carried from round 1. The diff doesn't change any data name."
+    },
+    {
+      "id": "data-access",
+      "verdict": "pass",
+      "note": "Carried from round 1. Records are read with context.readResource and safeParse."
+    },
+    {
+      "id": "version-upgrades",
+      "verdict": "na",
+      "note": "Carried from round 1. First release, 2026.12.18.1."
+    }
+  ]
+}
