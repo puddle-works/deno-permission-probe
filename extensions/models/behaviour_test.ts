@@ -146,8 +146,20 @@ function fakeRunner(w: World): Deps["runner"] {
         if (name === "broken") {
           return {
             code: 1,
-            stdout: "",
-            stderr: '{\n  "error": "Unique job names: failed"\n}\n',
+            // As swamp writes it: the reason on stdout, nothing on stderr.
+            stdout: JSON.stringify({
+              workflowName: "broken",
+              passed: false,
+              validations: [
+                { name: "Schema validation", passed: true },
+                {
+                  name: "Valid job dependency references",
+                  passed: false,
+                  error: "Invalid job references: main -> ghost",
+                },
+              ],
+            }),
+            stderr: "",
             timedOut: false,
           };
         }
@@ -649,7 +661,7 @@ Deno.test("a workflow that doesn't validate is not called missing, and swamp's w
     await assertRejects(
       () => probe(w, { target: "broken" }),
       Error,
-      "Workflow broken isn't in that repo or doesn't validate: Unique job names: failed",
+      "Workflow broken isn't in that repo or doesn't validate: Valid job dependency references: Invalid job references: main -> ghost",
     );
     assertEquals(w.writes, []);
   } finally {

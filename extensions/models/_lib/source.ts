@@ -115,23 +115,37 @@ export async function prune(
   base: string,
   keep: string,
   now: Date,
+  list: (dir: string) => AsyncIterable<Deno.DirEntry> = Deno.readDir,
 ): Promise<void> {
-  for await (const entry of Deno.readDir(base)) {
+  for await (const entry of list(base)) {
     if (!entry.isDirectory || entry.isSymlink) continue;
-    const dir = join(base, entry.name);
-    if (entry.name.startsWith(FETCH_PREFIX)) {
-      // A download a killed probe left: deleted once no probe can still be
-      // filling it.
-      const made = (await Deno.stat(dir)).mtime?.getTime() ?? 0;
-      if (now.getTime() - made >= FETCH_LIFETIME_MS) {
-        await Deno.remove(dir, { recursive: true });
-      }
-      continue;
+    try {
+      await pruneOne(join(base, entry.name), entry.name, keep, now);
+    } catch (e) {
+      // Another probe renamed or deleted it meanwhile: nothing to do.
+      if (!(e instanceof Deno.errors.NotFound)) throw e;
     }
-    if (entry.name === keep || !VERSION.test(entry.name)) continue;
-    if (now.getTime() - await lastUsed(dir) < LIFETIME_MS) continue;
-    await Deno.remove(dir, { recursive: true });
   }
+}
+
+async function pruneOne(
+  dir: string,
+  name: string,
+  keep: string,
+  now: Date,
+): Promise<void> {
+  if (name.startsWith(FETCH_PREFIX)) {
+    // A download a killed probe left: deleted once no probe can still be
+    // filling it.
+    const made = (await Deno.stat(dir)).mtime?.getTime() ?? 0;
+    if (now.getTime() - made >= FETCH_LIFETIME_MS) {
+      await Deno.remove(dir, { recursive: true });
+    }
+    return;
+  }
+  if (name === keep || !VERSION.test(name)) return;
+  if (now.getTime() - await lastUsed(dir) < LIFETIME_MS) return;
+  await Deno.remove(dir, { recursive: true });
 }
 
 /** What ensureSource needs. */

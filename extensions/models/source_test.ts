@@ -323,3 +323,23 @@ Deno.test("a download left by a killed probe is deleted after a day, a fresh one
     await Deno.remove(root, { recursive: true });
   }
 });
+
+function gone(name: string): Deno.DirEntry {
+  return { name, isFile: false, isDirectory: true, isSymlink: false };
+}
+
+async function* vanished(): AsyncIterable<Deno.DirEntry> {
+  yield gone(".fetch-gone1");
+  yield gone("20200101.000000.0-sha.0000aaaa");
+}
+
+// Review finding L6: another probe may rename or delete a folder while
+// prune runs; that folder is skipped, and the probe goes on.
+Deno.test("prune skips folders that vanish while it runs", async () => {
+  const root = await Deno.makeTempDir();
+  try {
+    await prune(root, VERSION, new Date(), vanished);
+  } finally {
+    await Deno.remove(root, { recursive: true });
+  }
+});

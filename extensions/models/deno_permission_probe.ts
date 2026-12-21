@@ -295,16 +295,31 @@ function quiet(env: Record<string, string>): Record<string, string> {
   return { ...env, ...QUIET };
 }
 
-/** What swamp said went wrong: the error of its JSON, or its plain words. */
-function swampError(stderr: string): string {
-  const text = stderr.trim();
-  try {
-    const said = JSON.parse(text);
-    if (typeof said?.error === "string") return said.error;
-  } catch {
-    // not JSON
+/**
+ * What swamp said went wrong: the error of its JSON on stderr (a missing
+ * workflow), else the failed checks of its JSON on stdout (a workflow that
+ * doesn't validate), else its plain words.
+ */
+function swampError(stderr: string, stdout: string): string {
+  const parse = (text: string): unknown => {
+    try {
+      return JSON.parse(text);
+    } catch {
+      return undefined;
+    }
+  };
+  const err = parse(stderr.trim()) as { error?: unknown } | undefined;
+  if (typeof err?.error === "string") return err.error;
+  const out = parse(stdout.trim()) as { validations?: unknown } | undefined;
+  if (Array.isArray(out?.validations)) {
+    const failed = out.validations
+      .filter((v) => v?.passed === false)
+      .map((v) =>
+        typeof v.error === "string" ? `${v.name}: ${v.error}` : `${v.name}`
+      );
+    if (failed.length > 0) return failed.join("; ");
   }
-  return text;
+  return stderr.trim();
 }
 
 /**
@@ -328,7 +343,7 @@ async function checkTarget(
   if (args.method === "") {
     const ran = await ask(["workflow", "validate", args.target]);
     if (ran.code !== 0) {
-      const said = swampError(ran.stderr).slice(0, 500);
+      const said = swampError(ran.stderr, ran.stdout).slice(0, 500);
       throw new Error(
         `Workflow ${args.target} isn't in that repo or doesn't validate` +
           (said ? `: ${said}` : "."),
