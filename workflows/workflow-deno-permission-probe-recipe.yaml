@@ -1,0 +1,35 @@
+id: 5c80921f-09e1-456e-a4ab-b1ab2d6fbae9
+name: "@puddleworks/deno-permission-probe-recipe"
+description: "Answer the phrases agreed for deno-permission-probe."
+version: 1
+tags:
+  maxReruns: "3"
+  maxWallClock: "1m"
+  puddlerouterRecipe: '{"id":"deno-permission-probe","extension":"@puddleworks/deno-permission-probe","pattern":"^permissions needed by ([A-Za-z0-9_][\\w.-]{0,63}?)(?: ?[?.!]+)?$","dataName":"latest-{target}","inputs":{"target":{"capture":1,"as":"word"}},"each":{"path":"items","line":"{text}"},"template":"{lines}","empty":"No probe has been recorded for that yet.","source":{"url":"http://127.0.0.1:3002/requests/b9d29160-1b11-4d13-b12a-0474d9ec0aac","version":2}}'
+
+inputs:
+  type: object
+  properties:
+    target:
+      type: string
+      description: "The workflow or behavior whose latest probe is reported."
+  required:
+    - target
+
+jobs:
+  - name: main
+    description: "Answer a phrase agreed for deno-permission-probe with the read-only latest method."
+    dependsOn: []
+    weight: 0
+    steps:
+      - name: latest
+        description: "Report the latest recorded probe of the target, as one item of text; no item when none is recorded, so the recipe says No probe has been recorded for that yet. Starts nothing."
+        dependsOn: []
+        weight: 0
+        allowFailure: false
+        task:
+          type: model_method
+          modelIdOrName: deno-permission-probe-model
+          methodName: latest
+          inputs:
+            target: ${{ inputs.target }}

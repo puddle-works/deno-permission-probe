@@ -5,6 +5,9 @@ description: "For one swamp workflow or behavior method, report the last recorde
 repository: "https://github.com/puddle-works/deno-permission-probe"
 license: MIT
 visibility: private
+labels:
+  - puddlerouter-recipe
+  - effects-write
 additionalFiles:
   - README.md
   - LICENSE
@@ -13,3 +16,4 @@ models:
   - deno_permission_probe.ts
 workflows:
   - workflow-deno-permission-probe.yaml
+  - workflow-deno-permission-probe-recipe.yaml

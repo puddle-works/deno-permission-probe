@@ -119,24 +119,28 @@ Anything on this list, or anything beyond the purpose above, needs a new
 spec. Do not add it here, and do not add permissions or secrets the
 settings above do not name.
 
-## Finishing the draft
+## How it is built
 
-1. Replace the `run` stub in `extensions/models/deno_permission_probe.ts` with the
-   real behaviour. Keep the argument names: the workflow and the run form
-   depend on them.
-2. Give `ResultSchema.items` the shape of the output above, and add tests for
-   the behaviour to `extensions/models/deno_permission_probe_test.ts`. Leave the
-   generated tests as they are: they stub `run`, so they keep passing. Tests
-   of the behaviour call `run` directly with working settings.
-3. If the tests need permissions (`--allow-read`, `--allow-net`, …), add the
-   same flags to the "Test it" command in `README.md` and to the test commands
-   in `.github/workflows/ci.yml`, and, if the repo has a `Makefile`, to its
-   `test` target.
-4. `deno check` and `deno test` must pass before review.
-
-A web UI is Preact rendered on the server, written with `h()` in `.ts`,
-because the swamp registry rejects `.tsx`. The Factory's viewer works this
-way.
+- `run` (run false) and `latest` read the `probe` record and start nothing.
+  `latest` takes only `target`, a recipe word, and writes `latest-TARGET`.
+- `run` (run true) checks its inputs, the sandbox and the target first, then
+  makes sure swamp's source for the installed version is in the probe's own
+  cache (`_lib/source.ts`), runs the target once from that source in the
+  sandbox with Deno's permission log on (`_lib/sandbox.ts`), reads the log
+  (`_lib/log.ts`) and records one `probe` per target.
+- Every program goes through `behaviour.deps.runner`, and the network, OS,
+  clock, env and cache folder through `behaviour.deps`, so tests swap them.
+  The method context reaches `run` through an AsyncLocalStorage store, so the
+  generated test's call `run(args, settings)` stays as it is.
+- The stored result's arguments use `StoredArgsSchema`: `targetInputs` as its
+  names only, with no sensitive mark (that would make swamp keep it in a
+  vault), and env values in `repoDir` and `inputFiles` as their names.
+- Leave the generated tests in `deno_permission_probe_test.ts` as they are.
+  The tests that start real programs use the real sandbox and skip with a
+  message where it can't start, unless `PROBE_SANDBOX_REQUIRED=1`.
+- `testdata/deno-2.9.9-trace.jsonl` holds real Deno 2.9.9 log lines with the
+  folders renamed. A new Deno may change the op names in the stacks: capture
+  new lines and check `fileMode` before moving CI's Deno.
 
 ## Recipe
 
@@ -145,10 +149,9 @@ These phrases were agreed for this app:
 - "permissions needed by baseline-check": The latest probe of baseline-check: when it ran, whether it worked offline, the network, file and environment access it attempted, a note that started programs aren't captured, and whether its inputs changed.
 - "permissions needed by sshole-local": The same recorded probe result for sshole-local.
 
-No recipe was drafted, so they don't reach it yet. The recipe's piece "target" is a word, and the example phrases can't show which word it is, so the pattern has to be written by hand.
-
-If the app can answer them with one method after all, write
-`workflows/workflow-deno-permission-probe-recipe.yaml` by hand, list it in `manifest.yaml` and
-label the manifest `puddlerouter-recipe`. Readiness then checks it.
+`workflows/workflow-deno-permission-probe-recipe.yaml` answers them with the
+read-only `latest` method. It is listed in `manifest.yaml`, which carries the
+`puddlerouter-recipe` label, and `recipe_test.ts` checks the pattern, the data
+name and the empty answer.
 
 <!-- END puddleworks-factory app section -->

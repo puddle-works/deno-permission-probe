@@ -12,8 +12,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed
         with:
-          deno-version: 2.9.7
-      - run: deno test --allow-read extensions/models/
+          deno-version: 2.9.9
+      # Ubuntu 24.04 keeps unprivileged user namespaces from unshare -rn;
+      # allow them so the sandbox tests run here instead of being skipped.
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: deno test --allow-read --allow-write --allow-run --allow-env --allow-net extensions/models/
+        env:
+          PROBE_SANDBOX_REQUIRED: "1"
       # The hook that asks before an adversarial review round (.claude/).
       - run: deno test --allow-read --allow-run .claude/
   contracts:
@@ -29,7 +34,8 @@ jobs:
     with:
       visibility: private # must equal visibility: in manifest.yaml
       dry-run: true # false pushes
-      tests: deno test --allow-read extensions/models/
+      tests: deno test --allow-read --allow-write --allow-run --allow-env --allow-net extensions/models/
+      deno-version: 2.9.9
       tooling-ref: 74f69e32e79bf305b694dc22d6c44399af11574c
     secrets:
       SWAMP_API_KEY: ${{ secrets.SWAMP_API_KEY }}
