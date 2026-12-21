@@ -302,3 +302,24 @@ Deno.test("older versions are deleted; a recent one, a symlink and other names s
     await Deno.remove(root, { recursive: true });
   }
 });
+
+Deno.test("a download left by a killed probe is deleted after a day, a fresh one kept", async () => {
+  const root = await Deno.makeTempDir();
+  try {
+    const base = join(root, "deno-permission-probe");
+    const stale = join(base, ".fetch-stale1");
+    const fresh = join(base, ".fetch-fresh1");
+    for (const d of [stale, fresh]) {
+      await Deno.mkdir(join(d, "src"), { recursive: true });
+      await Deno.writeTextFile(join(d, "src.tar.gz"), "partial");
+    }
+    const now = new Date();
+    const twoDaysAgo = now.getTime() / 1000 - 2 * 24 * 3600;
+    await Deno.utime(stale, twoDaysAgo, twoDaysAgo);
+    await prune(base, VERSION, now);
+    const left = [...Deno.readDirSync(base)].map((e) => e.name);
+    assertEquals(left, [".fetch-fresh1"]);
+  } finally {
+    await Deno.remove(root, { recursive: true });
+  }
+});

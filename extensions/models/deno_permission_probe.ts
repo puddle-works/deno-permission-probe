@@ -295,6 +295,18 @@ function quiet(env: Record<string, string>): Record<string, string> {
   return { ...env, ...QUIET };
 }
 
+/** What swamp said went wrong: the error of its JSON, or its plain words. */
+function swampError(stderr: string): string {
+  const text = stderr.trim();
+  try {
+    const said = JSON.parse(text);
+    if (typeof said?.error === "string") return said.error;
+  } catch {
+    // not JSON
+  }
+  return text;
+}
+
 /**
  * Step 3: the target is there, as the installed swamp sees it. Validating a
  * workflow and getting a behavior also bundle its extension code, with
@@ -316,7 +328,11 @@ async function checkTarget(
   if (args.method === "") {
     const ran = await ask(["workflow", "validate", args.target]);
     if (ran.code !== 0) {
-      throw new Error(`There is no workflow ${args.target} in that repo.`);
+      const said = swampError(ran.stderr).slice(0, 500);
+      throw new Error(
+        `Workflow ${args.target} isn't in that repo or doesn't validate` +
+          (said ? `: ${said}` : "."),
+      );
     }
     return;
   }

@@ -143,6 +143,14 @@ function fakeRunner(w: World): Deps["runner"] {
       if (a === "--version") return ok(`swamp ${VERSION}\n`);
       if (a === "doctor") return ok(JSON.stringify({ denoPath: "/opt/deno" }));
       if (a === "workflow" && b === "validate") {
+        if (name === "broken") {
+          return {
+            code: 1,
+            stdout: "",
+            stderr: '{\n  "error": "Unique job names: failed"\n}\n',
+            timedOut: false,
+          };
+        }
         return w.workflows.includes(name) ? ok("{}") : {
           code: 1,
           stdout: "",
@@ -629,6 +637,21 @@ Deno.test("a relative repoDir fails before swamp runs, and records nothing", asy
     );
     assertEquals(w.writes, []);
     assertEquals(w.calls, []);
+  } finally {
+    await done(w);
+  }
+});
+
+// Review finding L4: a workflow that fails validation is not called missing.
+Deno.test("a workflow that doesn't validate is not called missing, and swamp's words are given", async () => {
+  const w = await world();
+  try {
+    await assertRejects(
+      () => probe(w, { target: "broken" }),
+      Error,
+      "Workflow broken isn't in that repo or doesn't validate: Unique job names: failed",
+    );
+    assertEquals(w.writes, []);
   } finally {
     await done(w);
   }

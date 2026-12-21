@@ -89,6 +89,11 @@ async function exists(path: string): Promise<boolean> {
   }
 }
 
+/** The start of a download folder's name. */
+const FETCH_PREFIX = ".fetch-";
+/** How long a download folder may sit before prune deletes it: a day. */
+const FETCH_LIFETIME_MS = 24 * 60 * 60 * 1000;
+
 async function lastUsed(dir: string): Promise<number> {
   for (const name of [USED, READY]) {
     try {
@@ -103,7 +108,8 @@ async function lastUsed(dir: string): Promise<number> {
 /**
  * Deletes the probe's older source folders: only real folders named as a
  * swamp version, other than `keep`, not used in the last 15 minutes (a probe
- * may still run from it; the next probe deletes it). Anything else is left.
+ * may still run from it; the next probe deletes it), and download folders
+ * (`.fetch-*`) a killed probe left more than a day ago. Anything else is left.
  */
 export async function prune(
   base: string,
@@ -111,9 +117,18 @@ export async function prune(
   now: Date,
 ): Promise<void> {
   for await (const entry of Deno.readDir(base)) {
-    if (entry.name === keep || !VERSION.test(entry.name)) continue;
     if (!entry.isDirectory || entry.isSymlink) continue;
     const dir = join(base, entry.name);
+    if (entry.name.startsWith(FETCH_PREFIX)) {
+      // A download a killed probe left: deleted once no probe can still be
+      // filling it.
+      const made = (await Deno.stat(dir)).mtime?.getTime() ?? 0;
+      if (now.getTime() - made >= FETCH_LIFETIME_MS) {
+        await Deno.remove(dir, { recursive: true });
+      }
+      continue;
+    }
+    if (entry.name === keep || !VERSION.test(entry.name)) continue;
     if (now.getTime() - await lastUsed(dir) < LIFETIME_MS) continue;
     await Deno.remove(dir, { recursive: true });
   }
@@ -161,7 +176,7 @@ async function fetchInto(
   dir: string,
   options: SourceOptions,
 ): Promise<void> {
-  const tmp = await Deno.makeTempDir({ dir: base, prefix: ".fetch-" });
+  const tmp = await Deno.makeTempDir({ dir: base, prefix: FETCH_PREFIX });
   try {
     const url = sourceUrl(options.version);
     const response = await options.fetch(url);
