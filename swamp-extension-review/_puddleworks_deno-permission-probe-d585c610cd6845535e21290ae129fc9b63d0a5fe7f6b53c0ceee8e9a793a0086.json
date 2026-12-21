@@ -1,0 +1,82 @@
+{
+  "extension": "@puddleworks/deno-permission-probe",
+  "version": "2026.12.18.1",
+  "reviewedAt": "2026-12-21T15:15:10Z",
+  "dimensions": [
+    {
+      "id": "credentials-secrets",
+      "verdict": "pass",
+      "note": "Re-checked because deno_permission_probe.ts changed. swampError now also gives the names and errors of failed validations from swamp's stdout. That text is thrown, not recorded, and capped at 500 characters. Otherwise unchanged: there are no settings or secrets, and only targetInputs names are stored."
+    },
+    {
+      "id": "logging-quality",
+      "verdict": "pass",
+      "note": "Carried from round 1. The diff adds no logging. L3 is left as is by the owner's decision."
+    },
+    {
+      "id": "error-handling",
+      "verdict": "pass",
+      "note": "L5 fixed. I checked it with the installed swamp 20261221.144615.0 in a temp repo. A workflow that fails validation exits 1 with its validations on stdout and stderr empty, and the probe now names the failed checks, leaving out warnings (passed:true). A missing workflow's JSON {error} on stderr is still read first. Minor (L7, low): no test now feeds that JSON stderr."
+    },
+    {
+      "id": "testing-completeness",
+      "verdict": "pass",
+      "note": "make test at 55c772d: 93 passed, 0 failed, nothing skipped on macOS, and the real-sandbox AC4 test ran. The L4/L5 fake now matches swamp's real validate output. A new test covers L6 for both .fetch-* and version entries. The generated tests are unchanged. Gap: L7 (low)."
+    },
+    {
+      "id": "idempotency-resilience",
+      "verdict": "pass",
+      "note": "L6 fixed. prune skips an entry whose stat, lastUsed or remove throws NotFound because another probe renamed or deleted it meanwhile, for both kinds of folder. Every other error is still thrown."
+    },
+    {
+      "id": "api-contracts",
+      "verdict": "pass",
+      "note": "swamp workflow validate --json is now read from both streams: {error} on stderr for a missing workflow, and {validations:[{name,passed,error}]} on stdout for one that fails validation. Both match the installed swamp. Carried from round 1 for the GitHub archive, swamp --version, doctor and behavior get."
+    },
+    {
+      "id": "resource-management",
+      "verdict": "pass",
+      "note": "prune was split into prune and pruneOne with the same rules: .fetch-* folders deleted after a day, version folders other than keep after 15 minutes unused, symlinks and other names left. The existing prune tests pass. The temp folder and process-group clean-up are unchanged since round 1."
+    },
+    {
+      "id": "published-surface-hygiene",
+      "verdict": "pass",
+      "note": "The code diff adds no real hosts, accounts or home paths. The new test uses a temp folder and made-up entry names. The fake's validate output is generic."
+    },
+    {
+      "id": "schema-strictness",
+      "verdict": "pass",
+      "note": "Carried from round 1. The diff doesn't change any schema."
+    },
+    {
+      "id": "lifetime-gc",
+      "verdict": "pass",
+      "note": "Carried from round 1. result and probe have lifetime infinite and garbageCollection 20."
+    },
+    {
+      "id": "crud-completeness",
+      "verdict": "na",
+      "note": "Carried from round 1. Not a CRUD lifecycle behavior."
+    },
+    {
+      "id": "preflight-checks",
+      "verdict": "pass",
+      "note": "checkTarget still runs before the source fetch and the run. Only its failure message changed. The relative repoDir refusal is unchanged and tested."
+    },
+    {
+      "id": "instance-names",
+      "verdict": "pass",
+      "note": "Carried from round 1. The diff doesn't change any data name."
+    },
+    {
+      "id": "data-access",
+      "verdict": "pass",
+      "note": "Carried from round 1. Records are read with context.readResource and safeParse."
+    },
+    {
+      "id": "version-upgrades",
+      "verdict": "na",
+      "note": "Carried from round 1. First release, 2026.12.18.1."
+    }
+  ]
+}

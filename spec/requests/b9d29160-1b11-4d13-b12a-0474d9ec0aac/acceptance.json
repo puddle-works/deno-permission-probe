@@ -49,7 +49,7 @@
       ],
       "manual": [
         {
-          "check": "make test on macOS at 817c433 ran the real-sandbox AC4 test without skipping (92 passed, 0 failed): the local server saw no request, the fetch was recorded, curl's request was not",
+          "check": "make test on macOS at 55c772d ran the real-sandbox AC4 test without skipping (93 passed, 0 failed): the local server saw no request, the fetch was recorded, curl's request was not",
           "by": "independent reviewer",
           "passed": true
         }

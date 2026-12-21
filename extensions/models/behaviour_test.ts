@@ -166,7 +166,8 @@ function fakeRunner(w: World): Deps["runner"] {
         return w.workflows.includes(name) ? ok("{}") : {
           code: 1,
           stdout: "",
-          stderr: "Workflow not found",
+          // As swamp writes it: JSON on stderr.
+          stderr: `{\n  "error": "Workflow not found: ${name}"\n}\n`,
           timedOut: false,
         };
       }
@@ -620,7 +621,11 @@ for (
         w.sandboxCode = 1;
       },
     ],
-    ["a missing workflow", { target: "nope" }, "nope"],
+    [
+      "a missing workflow",
+      { target: "nope" },
+      "Workflow nope isn't in that repo or doesn't validate: Workflow not found: nope",
+    ],
     ["a missing behavior", { target: "nope", method: "scan" }, "nope"],
     ["a missing method", { target: "sshole-local", method: "nope" }, "nope"],
   ] as const
