@@ -19,7 +19,7 @@ import {
 } from "./_lib/sandbox.ts";
 
 /** Whether the sandbox works here; logs why not, or fails where it must. */
-export async function sandboxWorks(): Promise<boolean> {
+async function sandboxWorks(): Promise<boolean> {
   try {
     await checkSandbox(Deno.build.os, realRunner);
     return true;

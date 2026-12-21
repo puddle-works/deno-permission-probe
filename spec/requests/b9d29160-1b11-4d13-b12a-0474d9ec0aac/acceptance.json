@@ -1,0 +1,98 @@
+{
+  "criteria": [
+    {
+      "id": "AC1",
+      "tests": [
+        "AC1: a probe of baseline-check is recorded and latest answers it",
+        "AC1: the text has every agreed part",
+        "AC1, AC2: both agreed phrases match and capture the target",
+        "the recipe reads latest's result for the target, one item a line",
+        "the newest probe of a target wins, from any repo or method"
+      ],
+      "manual": [
+        {
+          "check": "Probe baseline-check in a fresh clone of puddle-works/Baseline-checks with its sample input files, then ask \"permissions needed by baseline-check\" through the desk",
+          "by": "owner",
+          "after": "publish"
+        }
+      ]
+    },
+    {
+      "id": "AC2",
+      "tests": [
+        "AC2: a behavior method's probe is answered the same way",
+        "AC2: a behavior method is named with its method",
+        "AC1, AC2: both agreed phrases match and capture the target"
+      ],
+      "manual": [
+        {
+          "check": "Probe method scan of a sshole-local behavior of @swamp/cve/sshole, then ask \"permissions needed by sshole-local\" through the desk",
+          "by": "owner",
+          "after": "publish"
+        }
+      ]
+    },
+    {
+      "id": "AC3",
+      "tests": [
+        "AC3: no record gives no items",
+        "AC3: no record gives no items, so the recipe's empty answer shows",
+        "AC3: the empty answer is the agreed sentence, exactly"
+      ]
+    },
+    {
+      "id": "AC4",
+      "tests": [
+        "AC4: the target and programs it starts get no network; its attempt is recorded",
+        "the sandbox starts programs here, with no network",
+        "run=false and latest start nothing"
+      ],
+      "manual": [
+        {
+          "check": "make test on macOS at 83fcb7a ran the real-sandbox AC4 test without skipping: the local server saw no request, the fetch was recorded, curl's request was not",
+          "by": "independent reviewer",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "AC5",
+      "tests": [
+        "AC5: changed and removed input files are named, untouched ones not",
+        "AC5: changed input files are named"
+      ]
+    },
+    {
+      "id": "AC6",
+      "tests": [
+        "AC6: no env value reaches the record, the result or the text",
+        "AC6: env values in paths and URLs become their names",
+        "AC6: HOME wins over a longer value that holds it",
+        "AC6: no env value reaches what the log reader returns",
+        "targetInputs is marked sensitive; the stored copy is not"
+      ]
+    },
+    {
+      "id": "AC7",
+      "tests": [
+        "AC7: another repo is probed there, and recorded where the probe runs",
+        "AC7: an empty repoDir probes the repo the probe runs in",
+        "a relative repoDir fails before swamp runs, and records nothing"
+      ]
+    },
+    {
+      "id": "AC8",
+      "tests": [
+        "AC8: the record and the text say programs aren't captured, also when empty",
+        "AC8: the programs sentence is always there, and never says none"
+      ]
+    },
+    {
+      "id": "AC9",
+      "tests": [
+        "AC9: URLs lose sign-in details, query string and fragment",
+        "AC9: the fixture's fetch with sign-in and query is cleaned"
+      ]
+    }
+  ]
+}

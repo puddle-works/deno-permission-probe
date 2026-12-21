@@ -21,8 +21,19 @@ import {
 import { join } from "node:path";
 import { behaviour, model, RunArgsSchema } from "./deno_permission_probe.ts";
 import { NOT_CAPTURED } from "./_lib/report.ts";
-import { realRunner } from "./_lib/sandbox.ts";
-import { sandboxWorks } from "./sandbox_test.ts";
+import { checkSandbox, realRunner } from "./_lib/sandbox.ts";
+
+/** Whether the sandbox works here; logs why not, or fails where it must. */
+async function sandboxWorks(): Promise<boolean> {
+  try {
+    await checkSandbox(Deno.build.os, realRunner);
+    return true;
+  } catch (e) {
+    if (Deno.env.get("PROBE_SANDBOX_REQUIRED") === "1") throw e;
+    console.warn(`Skipped: ${e instanceof Error ? e.message : e}`);
+    return false;
+  }
+}
 
 const VERSION = "20261221.022613.0-sha.6281efde";
 

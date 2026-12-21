@@ -568,11 +568,6 @@ for (
   const [name, args, message, setup] of [
     ["a target name with spaces", { target: "a b" }, "target"],
     ["a method name with a slash", { target: "x", method: "a/b" }, "method"],
-    [
-      "a relative repoDir",
-      { target: "baseline-check", repoDir: "dev/x" },
-      "absolute",
-    ],
     ["a repoDir with no .swamp.yaml", {
       target: "baseline-check",
       repoDir: "/",
@@ -622,6 +617,22 @@ for (
     }
   });
 }
+
+// AC7: the folder of another repo must be a swamp repo, given absolute.
+Deno.test("a relative repoDir fails before swamp runs, and records nothing", async () => {
+  const w = await world();
+  try {
+    await assertRejects(
+      () => probe(w, { target: "baseline-check", repoDir: "dev/x" }),
+      Error,
+      "absolute",
+    );
+    assertEquals(w.writes, []);
+    assertEquals(w.calls, []);
+  } finally {
+    await done(w);
+  }
+});
 
 Deno.test("an OS with no sandbox fails with a message", async () => {
   const w = await world();
